@@ -64,9 +64,9 @@ jobs:
           }
           EOF
 
-      - name: Build debug and release APKs
+      - name: Build signed debug APK (same Gradle debug signing as previous build)
         working-directory: CP106-Android
-        run: gradle --no-daemon -I /tmp/kotlin-jvm-target.gradle assembleDebug assembleRelease
+        run: gradle --no-daemon -I /tmp/kotlin-jvm-target.gradle assembleDebug
 
       - name: Upload debug test APK
         uses: actions/upload-artifact@v4
@@ -76,10 +76,3 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload unsigned release APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: CP106-REP-1-unsigned-release
-          path: CP106-Android/app/build/outputs/apk/release/app-release-unsigned.apk
-          if-no-files-found: error
-          retention-days: 30
