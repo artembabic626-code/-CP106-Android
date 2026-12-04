@@ -1,4 +1,4 @@
-name: Build CP106 Play release AAB
+name: Build CP106 Android APK and Play release AAB
 
 on:
   push:
@@ -72,9 +72,9 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: gradle --no-daemon --stacktrace bundleRelease
+        run: gradle --no-daemon --stacktrace bundleRelease assembleDebug
 
-      - name: Verify AAB signing state
+      - name: Verify debug APK\n        working-directory: .\n        run: test -s source-inspection/app/build/outputs/apk/debug/app-debug.apk\n\n      - name: Upload installable debug APK\n        uses: actions/upload-artifact@v4\n        with:\n          name: CP106-debug-APK\n          path: source-inspection/app/build/outputs/apk/debug/app-debug.apk\n          if-no-files-found: error\n          retention-days: 30\n\n      - name: Verify AAB signing state
         working-directory: .
         env:
           SIGNING_STATUS: ${{ steps.signing.outputs.status }}
