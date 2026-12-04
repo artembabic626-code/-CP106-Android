@@ -1,0 +1,33 @@
+name: Extract CP106 source for review
+on:
+  push:
+    branches:
+      - inspect/unpacked-source
+    paths:
+      - .github/workflows/extract-source.yml
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Extract project archive
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/cp106 source-inspection
+          unzip -q CP106-Android-Project.zip -d /tmp/cp106
+          cp -R /tmp/cp106/CP106-Android/. source-inspection/
+          find source-inspection -type f -print | sort
+      - name: Commit extracted source on inspection branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source-inspection
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract CP106 source for security review"
+            git push
+          fi
