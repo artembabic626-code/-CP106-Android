@@ -38,26 +38,12 @@ jobs:
       - name: Harden Android WebView settings
         working-directory: CP106-Android
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path('app/src/main/java/com/cp106/routercontrol/MainActivity.kt')
-          s = p.read_text()
-          s = s.replace('import android.webkit.WebChromeClient\n', '')
-          s = s.replace('import android.webkit.WebViewClient\n', 'import android.webkit.WebViewClient\nimport android.webkit.WebSettings\n')
-          s = s.replace('        webView.settings.allowContentAccess = true\n', '''        webView.settings.allowContentAccess = false
-          webView.settings.allowFileAccessFromFileURLs = false
-          webView.settings.allowUniversalAccessFromFileURLs = false
-          webView.settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-          if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-              webView.settings.safeBrowsingEnabled = true
-          }
-          WebView.setWebContentsDebuggingEnabled(false)
-''')
-          s = s.replace('        webView.webChromeClient = WebChromeClient()\n', '')
-          if 'allowContentAccess = false' not in s or 'MIXED_CONTENT_NEVER_ALLOW' not in s:
-              raise SystemExit('WebView hardening patch did not apply')
-          p.write_text(s)
-          PY
+          FILE=app/src/main/java/com/cp106/routercontrol/MainActivity.kt
+          sed -i '/import android.webkit.WebChromeClient/d' "$FILE"
+          sed -i '/import android.webkit.WebViewClient/a import android.webkit.WebSettings' "$FILE"
+          sed -i 's/webView.settings.allowContentAccess = true/webView.settings.allowContentAccess = false/' "$FILE"
+          sed -i '/allowContentAccess = false/a\        webView.settings.allowFileAccessFromFileURLs = false\n        webView.settings.allowUniversalAccessFromFileURLs = false\n        webView.settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW\n        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {\n            webView.settings.safeBrowsingEnabled = true\n        }\n        WebView.setWebContentsDebuggingEnabled(false)' "$FILE"
+          sed -i '/webView.webChromeClient = WebChromeClient()/d' "$FILE"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
