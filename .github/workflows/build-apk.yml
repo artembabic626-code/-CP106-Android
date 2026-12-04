@@ -24,6 +24,9 @@ jobs:
       - name: Extract Android project
         run: unzip -q CP106-Android-Project.zip
 
+      - name: Apply updated CP106 dashboard
+        run: cp overrides/CP106-Android/app/src/main/assets/index.html CP106-Android/app/src/main/assets/index.html
+
 
       - name: Package extracted source for inspection
         run: zip -qr /tmp/cp106-source.zip CP106-Android
