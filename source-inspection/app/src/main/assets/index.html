@@ -9,19 +9,26 @@
 <style>
 :root{color-scheme:dark;--bg:#08111f;--panel:#111d30;--panel2:#17263d;--line:#263954;--muted:#91a4bf;--text:#f4f7fb;--blue:#55a7ff;--cyan:#5be1d2;--red:#ff6b78}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 90% -10%,#15365b 0%,transparent 55%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-.app{max-width:760px;margin:auto;padding:20px 16px 40px}.top{display:flex;align-items:center;justify-content:space-between;margin:8px 0 22px}.brand{display:flex;gap:12px;align-items:center}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#237be5,#53d9ce);display:grid;place-items:center;font-size:23px;box-shadow:0 8px 25px #1c8bba55}.brand b{font-size:17px;display:block}.brand small,.muted{color:var(--muted)}.pill{font-size:12px;padding:7px 10px;border:1px solid #285b53;background:#102e31;color:#82f0d7;border-radius:20px}
+.app{max-width:760px;margin:auto;padding:20px 16px calc(104px + env(safe-area-inset-bottom))}.top{display:flex;align-items:center;justify-content:space-between;margin:8px 0 22px}.brand{display:flex;gap:12px;align-items:center}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#237be5,#53d9ce);display:grid;place-items:center;font-size:23px;box-shadow:0 8px 25px #1c8bba55}.brand b{font-size:17px;display:block}.brand small,.muted{color:var(--muted)}.pill{font-size:12px;padding:7px 10px;border:1px solid #285b53;background:#102e31;color:#82f0d7;border-radius:20px}
 h1{font-size:27px;line-height:1.15;margin:0 0 8px}p{line-height:1.5}.sub{color:var(--muted);margin:0 0 20px}
 .hero{background:linear-gradient(135deg,#142c49,#102338 65%,#10333a);border:1px solid #2b4a69;border-radius:24px;padding:20px;margin-bottom:16px;box-shadow:0 16px 45px #0003}.hero-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.hero h2{margin:0;font-size:17px}.ip{font-size:25px;font-weight:750;letter-spacing:.2px;margin:12px 0 3px}.hero small{color:#a9bdd3}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 button,a.btn{border:0;border-radius:13px;padding:12px 15px;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .primary{background:linear-gradient(135deg,#3b9cff,#2875e5);color:white}.secondary{background:#203650;color:#eaf3ff;border:1px solid #34516e}.danger{background:#3a202b;color:#ffb5bd;border:1px solid #71404b}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.tile{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:16px;min-height:130px;text-align:left;color:var(--text);display:block}.tile .ico{font-size:23px}.tile b{display:block;margin:10px 0 4px;font-size:15px}.tile small{color:var(--muted);line-height:1.35;display:block}.section{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:17px;margin-top:14px}.section h3{margin:0 0 12px;font-size:16px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #24364e}.row:first-of-type{border-top:0}.row small{color:var(--muted)}.tag{font-size:12px;color:#a8c9ef;background:#1a304a;border-radius:9px;padding:5px 8px}
 input{width:100%;padding:13px 14px;border:1px solid #34506d;border-radius:12px;background:#0b1728;color:white;font:inherit;margin:7px 0 12px;outline:none}input:focus{border-color:var(--blue)}label{font-size:13px;color:#b8c8db}.note{font-size:12px;color:var(--muted);line-height:1.5}.notice{background:#302817;border:1px solid #69532b;color:#f5d99a;padding:12px 14px;border-radius:13px;font-size:12px;line-height:1.5;margin-top:14px}.hidden{display:none}.meter{font-size:34px;font-weight:800;margin:8px 0}.tabs{display:flex;gap:8px;overflow:auto;margin:18px 0}.tabs button{white-space:nowrap;background:#142238;color:#c5d5e8;border:1px solid #2a405d}.tabs button.active{background:#1b4773;border-color:#438ed4;color:white}.footer{text-align:center;color:#7187a2;font-size:11px;margin:24px 0}
-@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.bottom-nav{position:fixed;z-index:20;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:rgba(8,17,31,.96);border-top:1px solid #263954;backdrop-filter:blur(16px)}
+.bottom-nav button{min-width:0;min-height:54px;padding:6px 2px;background:transparent;color:#91a4bf;border:0;border-radius:12px;display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:650}
+.bottom-nav button .nav-ico{font-size:19px;line-height:1.1}
+.bottom-nav button.active{background:#183858;color:#70c3ff}
+.bottom-nav button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(100%,760px);border-left:1px solid #263954;border-right:1px solid #263954;border-radius:16px 16px 0 0}}
+
 </style>
 </head>
 <body>
 <div class="app">
-  <header class="top">
+  <div id="homeContent">\n  <header class="top">
     <div class="brand"><div class="logo">📶</div><div><b>CP-106 Control</b><small>4G Mobile Hotspot</small></div></div>
     <span class="pill">Локальный режим</span>
   </header>
@@ -47,10 +54,21 @@ input{width:100%;padding:13px 14px;border:1px solid #34506d;border-radius:12px;b
     <button class="tile" onclick="showPanel('settings')"><span class="ico">⚙️</span><b>Настройки сети</b><small>Параметры подключения</small></button>
   </div>
 
-  <section id="homeInfo" class="section">
+  </div>\n\n  <section id="homeInfo" class="section">
     <h3>Быстрый доступ</h3>
     <div class="row"><div><b>Адрес панели</b><br><small>192.168.0.1</small></div><span class="tag">Локальный</span></div>
     <div class="row"><div><b>Тип устройства</b><br><small>4G Mobile Hotspot</small></div><span class="tag">LTE</span></div>
+  </section>
+
+  <section id="sms" class="section hidden">
+    <h3>💬 СМС</h3>
+    <p class="note">Раздел сообщений CP-106. Для просмотра и отправки СМС нужно подключить подтверждённый интерфейс модема. Пока приложение не читает и не отправляет сообщения.</p>
+    <a class="btn secondary" href="http://192.168.0.1/">Открыть панель роутера ↗</a>
+  </section>
+
+  <section id="vpn" class="section hidden">
+    <h3>🛡️ VPN</h3>
+    <p class="note">Раздел VPN. Здесь появится управление подключением после выбора и настройки VPN-сервиса. Сейчас VPN-туннель не создаётся и трафик через VPN не направляется.</p>
   </section>
 
   <section id="speed" class="section hidden">
@@ -94,13 +112,40 @@ input{width:100%;padding:13px 14px;border:1px solid #34506d;border-radius:12px;b
   </section>
 
   <div class="notice">Важно: это первая версия интерфейса. Просмотр устройств, блокировка, смена пароля и перезагрузка пока не подключены к внутренним командам роутера. Я не буду изображать, будто эти действия уже работают.</div>
+  <nav class="bottom-nav" aria-label="Основная навигация">
+    <button class="active" data-tab="home" onclick="showTab('home')" aria-label="Главная"><span class="nav-ico">⌂</span><span>Главная</span></button>
+    <button data-tab="sms" onclick="showTab('sms')" aria-label="СМС"><span class="nav-ico">✉</span><span>СМС</span></button>
+    <button data-tab="speed" onclick="showTab('speed')" aria-label="Проверка скорости"><span class="nav-ico">⚡</span><span>Скорость</span></button>
+    <button data-tab="vpn" onclick="showTab('vpn')" aria-label="VPN"><span class="nav-ico">◈</span><span>VPN</span></button>
+    <button data-tab="settings" onclick="showTab('settings')" aria-label="Настройки"><span class="nav-ico">⚙</span><span>Настройки</span></button>
+  </nav>
   <div class="footer">CP-106 Router Control · локальная панель управления</div>
 </div>
 <script>
-function showPanel(id){
+function showTab(id){
   document.querySelectorAll('.section').forEach(x=>x.classList.add('hidden'));
-  document.getElementById(id).classList.remove('hidden');
-  document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});
+  document.getElementById('homeContent').classList.toggle('hidden',id!=='home');
+  if(id==='home'){
+    document.getElementById('homeInfo').classList.remove('hidden');
+  }else{
+    document.getElementById(id).classList.remove('hidden');
+    document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  document.querySelectorAll('.bottom-nav button').forEach(b=>{
+    const active=b.dataset.tab===id;
+    b.classList.toggle('active',active);
+    b.setAttribute('aria-current',active?'page':'false');
+  });
+}
+function showPanel(id){
+  const tab=id==='speed'?'speed':'settings';
+  showTab(tab);
+  if(id!=='speed'&&id!=='settings'){
+    document.querySelectorAll('.section').forEach(x=>x.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+    document.getElementById('homeContent').classList.add('hidden');
+    document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab==='settings'));
+  }
 }
 function copyIP(){
   if(navigator.clipboard){navigator.clipboard.writeText('192.168.0.1').then(()=>alert('IP скопирован'));}
