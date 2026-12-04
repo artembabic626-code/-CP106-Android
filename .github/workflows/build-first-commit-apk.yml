@@ -1,0 +1,56 @@
+name: Build APK from first commit
+
+on:
+  push:
+    branches:
+      - build/first-commit-apk
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout first-commit source
+        uses: actions/checkout@v4
+        with:
+          ref: build/first-commit-apk
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract original Android project
+        run: unzip -q CP106-Android-Project.zip
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Align Kotlin JVM target with Java
+        run: |
+          cat > /tmp/kotlin-jvm-target.gradle <<'EOF'
+          allprojects {
+              tasks.configureEach { task ->
+                  if (task.class.name.contains("KotlinCompile")) {
+                      task.kotlinOptions.jvmTarget = "1.8"
+                  }
+              }
+          }
+          EOF
+
+      - name: Build original debug APK
+        working-directory: CP106-Android
+        run: gradle --no-daemon -I /tmp/kotlin-jvm-target.gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CP106-first-commit-debug-apk
+          path: CP106-Android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
