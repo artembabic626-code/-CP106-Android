@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://speed.cloudflare.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>CP-106 Router Control</title>
 <style>
 :root{color-scheme:dark;--bg:#08111f;--panel:#111d30;--panel2:#17263d;--line:#263954;--muted:#91a4bf;--text:#f4f7fb;--blue:#55a7ff;--cyan:#5be1d2;--red:#ff6b78}
@@ -32,7 +33,7 @@ input{width:100%;padding:13px 14px;border:1px solid #34506d;border-radius:12px;b
     <div class="ip">192.168.0.1</div>
     <small>Адрес веб-панели управления</small>
     <div class="actions">
-      <a class="btn primary" href="http://192.168.0.1/" target="_blank" rel="noopener">Открыть роутер ↗</a>
+      <a class="btn primary" href="http://192.168.0.1/">Открыть роутер ↗</a>
       <button class="secondary" onclick="copyIP()">Копировать IP</button>
     </div>
   </section>
@@ -62,13 +63,13 @@ input{width:100%;padding:13px 14px;border:1px solid #34506d;border-radius:12px;b
   <section id="devices" class="section hidden">
     <h3>👥 Подключённые устройства</h3>
     <p class="note">Список устройств пока нельзя безопасно прочитать автоматически: для этого нужно определить интерфейс/API именно твоей версии прошивки.</p>
-    <a class="btn primary" href="http://192.168.0.1/index.html#main" target="_blank" rel="noopener">Посмотреть в панели роутера ↗</a>
+    <a class="btn primary" href="http://192.168.0.1/index.html#main">Посмотреть в панели роутера ↗</a>
   </section>
 
   <section id="block" class="section hidden">
     <h3>🚫 Блокировка устройств</h3>
     <p class="note">Когда выясним, где в панели CP-106 находится фильтр MAC-адресов, подключим блокировку отсюда. Пока кнопка не отправляет команды роутеру.</p>
-    <a class="btn secondary" href="http://192.168.0.1/" target="_blank" rel="noopener">Открыть настройки роутера ↗</a>
+    <a class="btn secondary" href="http://192.168.0.1/">Открыть настройки роутера ↗</a>
   </section>
 
   <section id="wifi" class="section hidden">
@@ -82,14 +83,14 @@ input{width:100%;padding:13px 14px;border:1px solid #34506d;border-radius:12px;b
   <section id="reboot" class="section hidden">
     <h3>🔄 Перезагрузка роутера</h3>
     <p class="note">Перезагрузка оборвёт соединение всех устройств. Сначала нужно определить точную команду перезапуска в прошивке.</p>
-    <a class="btn danger" href="http://192.168.0.1/" target="_blank" rel="noopener">Открыть панель для перезапуска ↗</a>
+    <a class="btn danger" href="http://192.168.0.1/">Открыть панель для перезапуска ↗</a>
   </section>
 
   <section id="settings" class="section hidden">
     <h3>⚙️ Настройки сети</h3>
     <div class="row"><div><b>Адрес роутера</b><br><small>192.168.0.1</small></div><span class="tag">CP-106</span></div>
     <div class="row"><div><b>Тип подключения</b><br><small>4G LTE</small></div></div>
-    <a class="btn primary" href="http://192.168.0.1/" target="_blank" rel="noopener">Открыть все настройки ↗</a>
+    <a class="btn primary" href="http://192.168.0.1/">Открыть все настройки ↗</a>
   </section>
 
   <div class="notice">Важно: это первая версия интерфейса. Просмотр устройств, блокировка, смена пароля и перезагрузка пока не подключены к внутренним командам роутера. Я не буду изображать, будто эти действия уже работают.</div>
