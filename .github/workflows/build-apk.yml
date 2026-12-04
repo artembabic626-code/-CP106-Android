@@ -35,6 +35,30 @@ jobs:
           path: /tmp/cp106-source.zip
           retention-days: 1
 
+      - name: Harden Android WebView settings
+        working-directory: CP106-Android
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('app/src/main/java/com/cp106/routercontrol/MainActivity.kt')
+          s = p.read_text()
+          s = s.replace('import android.webkit.WebChromeClient\n', '')
+          s = s.replace('import android.webkit.WebViewClient\n', 'import android.webkit.WebViewClient\nimport android.webkit.WebSettings\n')
+          s = s.replace('        webView.settings.allowContentAccess = true\n', '''        webView.settings.allowContentAccess = false
+          webView.settings.allowFileAccessFromFileURLs = false
+          webView.settings.allowUniversalAccessFromFileURLs = false
+          webView.settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+          if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+              webView.settings.safeBrowsingEnabled = true
+          }
+          WebView.setWebContentsDebuggingEnabled(false)
+''')
+          s = s.replace('        webView.webChromeClient = WebChromeClient()\n', '')
+          if 'allowContentAccess = false' not in s or 'MIXED_CONTENT_NEVER_ALLOW' not in s:
+              raise SystemExit('WebView hardening patch did not apply')
+          p.write_text(s)
+          PY
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
