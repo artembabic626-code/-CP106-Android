@@ -24,16 +24,8 @@ jobs:
       - name: Extract Android project
         run: unzip -q CP106-Android-Project.zip
 
-
-      - name: Package extracted source for inspection
-        run: zip -qr /tmp/cp106-source.zip CP106-Android
-
-      - name: Upload extracted source
-        uses: actions/upload-artifact@v4
-        with:
-          name: CP106-source-inspection
-          path: /tmp/cp106-source.zip
-          retention-days: 1
+      - name: Apply REP 1 in-app interface
+        run: cp -a overrides/CP106-Android/. CP106-Android/
 
       - name: Harden Android WebView settings
         working-directory: CP106-Android
@@ -44,6 +36,16 @@ jobs:
           sed -i 's/webView.settings.allowContentAccess = true/webView.settings.allowContentAccess = false/' "$FILE"
           sed -i '/allowContentAccess = false/a\        webView.settings.allowFileAccessFromFileURLs = false\n        webView.settings.allowUniversalAccessFromFileURLs = false\n        webView.settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW\n        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {\n            webView.settings.safeBrowsingEnabled = true\n        }\n        WebView.setWebContentsDebuggingEnabled(false)' "$FILE"
           sed -i '/webView.webChromeClient = WebChromeClient()/d' "$FILE"
+
+      - name: Package extracted source for inspection
+        run: zip -qr /tmp/cp106-source.zip CP106-Android
+
+      - name: Upload extracted source
+        uses: actions/upload-artifact@v4
+        with:
+          name: CP106-REP-1-source
+          path: /tmp/cp106-source.zip
+          retention-days: 7
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -62,14 +64,22 @@ jobs:
           }
           EOF
 
-      - name: Build debug APK
+      - name: Build debug and release APKs
         working-directory: CP106-Android
-        run: gradle --no-daemon -I /tmp/kotlin-jvm-target.gradle assembleDebug
+        run: gradle --no-daemon -I /tmp/kotlin-jvm-target.gradle assembleDebug assembleRelease
 
-      - name: Upload APK
+      - name: Upload debug test APK
         uses: actions/upload-artifact@v4
         with:
-          name: CP106-debug-apk
+          name: CP106-REP-1-debug-test
           path: CP106-Android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload unsigned release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CP106-REP-1-unsigned-release
+          path: CP106-Android/app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
           retention-days: 30
