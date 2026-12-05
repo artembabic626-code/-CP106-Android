@@ -47,14 +47,7 @@ input{width:100%;padding:13px 14px;border:1px solid #34506d;border-radius:12px;b
     </div>
   </section>
 
-  <div class="grid">
-    <button class="tile" onclick="showPanel('speed')"><span class="ico">⚡</span><b>Скорость</b><small>Проверка скорости интернета</small></button>
-    <button class="tile" onclick="showPanel('devices')"><span class="ico">👥</span><b>Устройства</b><small>Кто подключён к Wi-Fi</small></button>
-    <button class="tile" onclick="showPanel('block')"><span class="ico">🚫</span><b>Блокировка</b><small>Управление доступом устройств</small></button>
-    <button class="tile" onclick="showPanel('wifi')"><span class="ico">🔑</span><b>Wi-Fi</b><small>Имя сети и пароль</small></button>
-    <button class="tile" onclick="showPanel('reboot')"><span class="ico">🔄</span><b>Перезагрузка</b><small>Перезапуск роутера</small></button>
-    <button class="tile" onclick="showPanel('settings')"><span class="ico">⚙️</span><b>Настройки сети</b><small>Параметры подключения</small></button>
-  </div>
+
 
   </div>
 
@@ -109,7 +102,16 @@ input{width:100%;padding:13px 14px;border:1px solid #34506d;border-radius:12px;b
   </section>
 
   <section id="settings" class="section hidden">
-    <h3>⚙️ Настройки сети</h3>
+    <h3>⚙️ Настройки</h3>
+    <p class="note">Все дополнительные функции CP-106 собраны здесь.</p>
+    <div class="grid">
+      <button class="tile" onclick="showPanel('speed')"><span class="ico">⚡</span><b>Скорость</b><small>Проверка скорости интернета</small></button>
+      <button class="tile" onclick="showPanel('devices')"><span class="ico">👥</span><b>Устройства</b><small>Кто подключён к Wi-Fi</small></button>
+      <button class="tile" onclick="showPanel('block')"><span class="ico">🚫</span><b>Блокировка</b><small>Управление доступом устройств</small></button>
+      <button class="tile" onclick="showPanel('wifi')"><span class="ico">🔑</span><b>Wi-Fi</b><small>Имя сети и пароль</small></button>
+      <button class="tile" onclick="showPanel('reboot')"><span class="ico">🔄</span><b>Перезагрузка</b><small>Перезапуск роутера</small></button>
+    </div>
+    <h3>Параметры сети</h3>
     <div class="row"><div><b>Адрес роутера</b><br><small>192.168.0.1</small></div><span class="tag">CP-106</span></div>
     <div class="row"><div><b>Тип подключения</b><br><small>4G LTE</small></div></div>
     <a class="btn primary" href="http://192.168.0.1/">Открыть все настройки ↗</a>
