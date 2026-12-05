@@ -1,4 +1,4 @@
-name: Build CP106 Android APK and Play release AAB
+name: Build CP106 signed Android APK and Play release AAB
 
 on:
   push:
@@ -44,7 +44,7 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
-      - name: Configure optional upload-key signing
+      - name: Configure permanent app signing
         id: signing
         working-directory: .
         env:
@@ -54,56 +54,56 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          if [ -n "${KEYSTORE_BASE64}" ] || [ -n "${KEYSTORE_PASSWORD}" ] || [ -n "${KEY_ALIAS}" ] || [ -n "${KEY_PASSWORD}" ]; then
-            if [ -z "${KEYSTORE_BASE64}" ] || [ -z "${KEYSTORE_PASSWORD}" ] || [ -z "${KEY_ALIAS}" ] || [ -z "${KEY_PASSWORD}" ]; then
-              echo "Upload signing secrets are incomplete." >&2
-              exit 1
-            fi
-            printf '%s' "${KEYSTORE_BASE64}" | base64 --decode > "${RUNNER_TEMP}/cp106-upload-key.jks"
-            echo "ANDROID_KEYSTORE_PATH=${RUNNER_TEMP}/cp106-upload-key.jks" >> "${GITHUB_ENV}"
-            echo "status=signed" >> "${GITHUB_OUTPUT}"
-          else
-            echo "status=unsigned" >> "${GITHUB_OUTPUT}"
-            echo "::warning::No upload-key secrets configured. This AAB is unsigned and is only for build verification; it cannot be uploaded to Play Console."
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "One or more Android signing secrets are missing." >&2
+            exit 1
           fi
+          KEYSTORE_PATH="$RUNNER_TEMP/cp106-release-key.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+          keytool -list -keystore "$KEYSTORE_PATH" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          {
+            echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_PATH"
+            echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "ANDROID_KEY_ALIAS=$KEY_ALIAS"
+            echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+          echo "status=signed" >> "$GITHUB_OUTPUT"
 
-      - name: Build Release Android App Bundle
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: gradle --no-daemon --stacktrace bundleRelease assembleDebug
+      - name: Build signed Release APK and App Bundle
+        run: gradle --no-daemon --stacktrace assembleRelease bundleRelease
 
-      - name: Verify debug APK
+      - name: Verify signed APK
         working-directory: .
-        run: test -s source-inspection/app/build/outputs/apk/debug/app-debug.apk
+        run: |
+          set -euo pipefail
+          APK="source-inspection/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort | tail -n 1)"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
 
-      - name: Upload installable debug APK
+      - name: Upload installable signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: CP106-debug-APK
-          path: source-inspection/app/build/outputs/apk/debug/app-debug.apk
+          name: CP106-signed-release-APK
+          path: source-inspection/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
 
-      - name: Verify AAB signing state
+      - name: Verify signed AAB
         working-directory: .
-        env:
-          SIGNING_STATUS: ${{ steps.signing.outputs.status }}
         run: |
           set -euo pipefail
           AAB="source-inspection/app/build/outputs/bundle/release/app-release.aab"
           test -s "$AAB"
-          if [ "$SIGNING_STATUS" = "signed" ]; then
-            jarsigner -verify "$AAB"
-          else
-            echo "Unsigned AAB created for CI verification only."
-          fi
+          jarsigner -verify "$AAB"
 
-      - name: Upload Release AAB
+      - name: Upload signed Release AAB
         uses: actions/upload-artifact@v4
         with:
-          name: CP106-release-AAB-${{ steps.signing.outputs.status }}
+          name: CP106-release-AAB-signed
           path: source-inspection/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 30
