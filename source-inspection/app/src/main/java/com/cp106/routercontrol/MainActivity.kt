@@ -51,8 +51,13 @@ class MainActivity : Activity() {
                     view: WebView,
                     request: WebResourceRequest
                 ): Boolean {
-                    if (!request.isForMainFrame) return true
+                    if (!request.isForMainFrame) return false
                     return handleNavigation(request.url)
+                }
+
+                @Suppress("DEPRECATION")
+                override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
+                    return handleNavigation(Uri.parse(url))
                 }
             }
         }
@@ -69,14 +74,20 @@ class MainActivity : Activity() {
 
         if (isLocalAppAsset) return false
 
-        val isYandexInternetometer =
-            uri.scheme == "https" &&
-            uri.host in setOf("yandex.ru", "www.yandex.ru", "ya.ru", "www.ya.ru") &&
-            (uri.port == -1 || uri.port == 443) &&
-            uri.encodedUserInfo == null &&
-            uri.encodedPath?.startsWith("/internet") == true
+        val host = uri.host?.lowercase().orEmpty()
+        val isYandexDomain =
+            host == "yandex.ru" || host.endsWith(".yandex.ru") ||
+            host == "yandex.com" || host.endsWith(".yandex.com") ||
+            host == "ya.ru" || host.endsWith(".ya.ru") ||
+            host == "yandex.net" || host.endsWith(".yandex.net")
 
-        if (isYandexInternetometer) return false
+        val isYandexPage =
+            uri.scheme == "https" &&
+            isYandexDomain &&
+            (uri.port == -1 || uri.port == 443) &&
+            uri.encodedUserInfo == null
+
+        if (isYandexPage) return false
 
         val isRouterPanel =
             uri.scheme == "http" &&
