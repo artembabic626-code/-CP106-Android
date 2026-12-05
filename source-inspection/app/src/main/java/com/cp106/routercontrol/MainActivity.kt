@@ -29,7 +29,7 @@ class MainActivity : Activity() {
 
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
-            settings.domStorageEnabled = false
+            settings.domStorageEnabled = true
             settings.allowFileAccess = false
             settings.allowContentAccess = false
             settings.allowFileAccessFromFileURLs = false
@@ -68,6 +68,15 @@ class MainActivity : Activity() {
             uri.encodedPath?.startsWith("/assets/") == true
 
         if (isLocalAppAsset) return false
+
+        val isYandexInternetometer =
+            uri.scheme == "https" &&
+            uri.host in setOf("yandex.ru", "www.yandex.ru", "ya.ru", "www.ya.ru") &&
+            (uri.port == -1 || uri.port == 443) &&
+            uri.encodedUserInfo == null &&
+            uri.encodedPath?.startsWith("/internet") == true
+
+        if (isYandexInternetometer) return false
 
         val isRouterPanel =
             uri.scheme == "http" &&
