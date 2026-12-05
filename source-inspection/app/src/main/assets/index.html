@@ -78,7 +78,7 @@ input{width:100%;padding:13px 14px;border:1px solid #34506d;border-radius:12px;b
   <section id="speed" class="section hidden">
     <h3>⚡ Проверка скорости</h3>
     <div class="meter" id="speedResult">—</div><small class="muted">Мбит/с · результат появится после теста</small>
-    <div class="actions"><button class="primary" onclick="openYandexSpeedTest()">Открыть Яндекс Интернетометр ↗</button></div>
+    <div class="actions"><a class="btn primary" href="https://yandex.ru/internet/" target="_self" rel="noopener">Открыть Яндекс Интернетометр ↗</a></div>
     <p class="note">Откроется официальный измеритель Яндекса внутри приложения. Для возврата в CP-106 нажми системную кнопку «Назад». Проверка показывает скорость интернет-соединения телефона.</p>
   </section>
 
@@ -153,9 +153,6 @@ function showPanel(id){
 function copyIP(){
   if(navigator.clipboard){navigator.clipboard.writeText('192.168.0.1').then(()=>alert('IP скопирован'));}
   else alert('Адрес роутера: 192.168.0.1');
-}
-function openYandexSpeedTest(){
-  window.location.href='https://yandex.ru/internet/';
 }
 </script>
 </body></html>
